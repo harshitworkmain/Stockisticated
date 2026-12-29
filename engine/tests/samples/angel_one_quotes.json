@@ -1,0 +1,26 @@
+{
+  "status": true,
+  "message": "SUCCESS",
+  "errorcode": "",
+  "data": {
+    "fetched": [
+      {
+        "exchange": "NSE",
+        "tradingSymbol": "SBIN-EQ",
+        "symbolToken": "3045",
+        "ltp": 568.2,
+        "open": 567.4,
+        "high": 569.35,
+        "low": 566.1,
+        "close": 567.4,
+        "lastTradeQty": 1,
+        "exchFeedTime": "21-Jun-2023 10:46:10",
+        "exchTradeTime": "21-Jun-2023 10:46:09",
+        "netChange": 0.8,
+        "percentChange": 0.14,
+        "tradeVolume": 3556150
+      }
+    ],
+    "unfetched": []
+  }
+}

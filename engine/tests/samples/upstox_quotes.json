@@ -1,0 +1,26 @@
+{
+  "status": "success",
+  "data": {
+    "NSE_EQ:SBIN": {
+      "ohlc": { "open": 801.0, "high": 812.4, "low": 799.1, "close": 810.5, "volume": 5120344, "ts": 1798515900000 },
+      "timestamp": "2026-12-29T11:00:05.120+05:30",
+      "instrument_token": "NSE_EQ|INE062A01020",
+      "symbol": "SBIN",
+      "last_price": 810.5,
+      "volume": 5120344,
+      "average_price": 806.2,
+      "net_change": 10.5,
+      "last_trade_time": "1798522200000",
+      "prev_close_price": 800.0
+    },
+    "NSE_INDEX:Nifty 50": {
+      "ohlc": { "open": 0, "high": 0, "low": 0, "close": 0 },
+      "timestamp": "2026-12-29T11:00:05.120+05:30",
+      "instrument_token": "NSE_INDEX|Nifty 50",
+      "symbol": "NIFTY",
+      "last_price": 26010.2,
+      "volume": null,
+      "last_trade_time": "0"
+    }
+  }
+}
