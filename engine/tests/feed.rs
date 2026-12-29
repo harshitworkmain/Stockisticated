@@ -8,9 +8,10 @@ use std::{
 };
 
 use async_trait::async_trait;
-use jiff::{Timestamp, civil::date};
+use jiff::Timestamp;
 use stockisticated_engine::{
-    Error, Feed, Freshness, Instrument, Limiter, Market, PriceSource, Quote, Segment, SourceId,
+    Currency, Error, Feed, Freshness, Instrument, Limiter, Market, PriceSource, Quote, Segment,
+    SourceId,
 };
 use tokio::time::{Instant, advance};
 
@@ -76,7 +77,8 @@ fn at(text: &str) -> Timestamp {
 fn quote(as_of: &str, fetched_at: &str) -> Quote {
     Quote {
         price: 1.0,
-        prev_close: None,
+        currency: Currency::Inr,
+        base: None,
         open: None,
         high: None,
         low: None,
@@ -171,9 +173,7 @@ async fn limiter_waits_briefly_then_refuses() {
 #[test]
 fn freshness_follows_the_market() {
     // 2026-12-29 is a Tuesday. NSE trades 03:45 to 10:00 UTC.
-    let check = |as_of, fetched, now| {
-        quote(as_of, fetched).freshness(Market::India, at(now), &[date(2026, 12, 25)])
-    };
+    let check = |as_of, fetched, now| quote(as_of, fetched).freshness(Market::India, at(now));
     let open = "2026-12-29T05:30:00Z";
     assert_eq!(check(open, open, "2026-12-29T05:31:00Z"), Freshness::Live);
     assert_eq!(check(open, open, "2026-12-29T05:33:00Z"), Freshness::Stale);
@@ -192,17 +192,45 @@ fn freshness_follows_the_market() {
     );
     assert_eq!(check(last, after, "2026-12-30T04:00:00Z"), Freshness::Stale);
 
-    let thursday = "2026-12-24T09:59:00Z";
-    let evening = "2026-12-24T11:00:00Z";
+    // Republic Day 2027 is a Tuesday.
+    let monday = "2027-01-25T09:59:00Z";
+    let evening = "2027-01-25T11:00:00Z";
     assert_eq!(
-        check(thursday, evening, "2026-12-27T06:00:00Z"),
+        check(monday, evening, "2027-01-26T06:00:00Z"),
         Freshness::Closed
     );
 
     let mut silent = quote(open, open);
     silent.as_of = None;
     assert_eq!(
-        silent.freshness(Market::India, at(open), &[]),
+        silent.freshness(Market::India, at(open)),
         Freshness::Unknown
     );
+}
+
+#[test]
+fn crypto_never_closes_and_metals_close_at_the_weekend() {
+    let check = |market, source, as_of, now| {
+        let mut q = quote(as_of, as_of);
+        q.source = source;
+        q.freshness(market, at(now))
+    };
+    let sunday = "2027-01-03T10:00:00Z";
+    let coin = |now| check(Market::Crypto, SourceId::CoinGecko, sunday, now);
+    assert_eq!(coin("2027-01-03T10:10:00Z"), Freshness::Live);
+    assert_eq!(coin("2027-01-03T10:20:00Z"), Freshness::Stale);
+
+    // Metals trade from Sunday 23:00 to Friday 22:00 UTC in winter.
+    let gold = |as_of, now| check(Market::Metals, SourceId::MetalCharts, as_of, now);
+    let friday = "2027-01-08T21:59:00Z";
+    assert_eq!(gold(friday, "2027-01-08T21:59:30Z"), Freshness::Live);
+    assert_eq!(gold(friday, "2027-01-09T12:00:00Z"), Freshness::Stale);
+    let mut fetched_late = quote(friday, "2027-01-09T12:00:00Z");
+    fetched_late.source = SourceId::MetalCharts;
+    assert_eq!(
+        fetched_late.freshness(Market::Metals, at("2027-01-10T12:00:00Z")),
+        Freshness::Closed
+    );
+    let reopened = "2027-01-10T23:01:00Z";
+    assert_eq!(gold(reopened, reopened), Freshness::Live);
 }

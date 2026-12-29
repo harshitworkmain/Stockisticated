@@ -3,8 +3,8 @@ use std::{io::Write, time::Duration};
 use flate2::{Compression, write::GzEncoder};
 use serde_json::json;
 use stockisticated_engine::{
-    Error, PriceSource, Segment, SourceId, catalogue,
-    sources::{AngelOne, Upstox, http_client},
+    Currency, Error, PriceSource, Segment, SourceId, catalogue,
+    sources::{AngelOne, CoinGecko, MetalCharts, Upstox, http_client},
 };
 use wiremock::{
     Mock, MockServer, ResponseTemplate,
@@ -12,6 +12,8 @@ use wiremock::{
 };
 
 const UPSTOX: &str = include_str!("samples/upstox_quotes.json");
+const GOLD: &str = include_str!("samples/metalcharts_gold.json");
+const COINS: &str = include_str!("samples/coingecko_prices.json");
 const ANGEL_ONE: &str = include_str!("samples/angel_one_quotes.json");
 
 async fn upstox(response: ResponseTemplate) -> Result<usize, Error> {
@@ -137,7 +139,7 @@ async fn angel_one_quotes() {
 
     assert_eq!(quotes.len(), 1);
     let sbin = &quotes["NSE:3045"];
-    assert_eq!((sbin.price, sbin.prev_close), (568.2, Some(567.4)));
+    assert_eq!((sbin.price, sbin.base), (568.2, Some(567.4)));
     assert_eq!(sbin.as_of, Some("2023-06-21T05:16:10Z".parse().unwrap()));
 }
 
@@ -196,4 +198,47 @@ fn catalogue_links_both_brokers() {
     assert_eq!(list[0].segment, Segment::NseEquity);
     assert_eq!(list[0].id(SourceId::Upstox), Some("NSE_EQ|INE062A01020"));
     assert!(catalogue::parse(b"nonsense").is_err());
+}
+
+#[tokio::test]
+async fn coingecko_prices() {
+    let server = MockServer::start().await;
+    Mock::given(path("/api/v3/simple/price"))
+        .and(header("x-cg-demo-api-key", "key"))
+        .and(query_param("ids", "bitcoin,quiet"))
+        .and(query_param("vs_currencies", "inr"))
+        .respond_with(ResponseTemplate::new(200).set_body_raw(COINS, "application/json"))
+        .mount(&server)
+        .await;
+    let coins = CoinGecko::with_base(http_client(), "key".into(), Currency::Inr, &server.uri())
+        .fetch(&["bitcoin", "quiet"])
+        .await
+        .unwrap();
+    assert_eq!(coins.len(), 1);
+    let btc = &coins["bitcoin"];
+    assert_eq!((btc.price, btc.currency), (4400000.0, Currency::Inr));
+    assert!((btc.base.unwrap() - 4000000.0).abs() < 0.01);
+    assert_eq!(btc.as_of.unwrap().as_second(), 1798569900);
+}
+
+#[tokio::test]
+async fn metalcharts_gold() {
+    let gold = |body: String| async move {
+        let server = MockServer::start().await;
+        Mock::given(path("/v1/gold"))
+            .respond_with(ResponseTemplate::new(200).set_body_raw(body, "application/json"))
+            .mount(&server)
+            .await;
+        MetalCharts::with_base(http_client(), &server.uri())
+            .fetch(&["XAU"])
+            .await
+    };
+    let quotes = gold(GOLD.into()).await.unwrap();
+    assert_eq!(quotes["XAU"].price, 3547.48306);
+    assert_eq!(
+        quotes["XAU"].as_of,
+        Some("2026-12-29T18:44:48.4Z".parse().unwrap())
+    );
+    let grams = gold(GOLD.replace("toz", "g")).await;
+    assert!(matches!(grams, Err(Error::Failed(_))));
 }

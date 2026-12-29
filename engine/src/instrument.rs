@@ -13,11 +13,22 @@ pub enum Segment {
     BseEquity,
     BseIndex,
     BseDerivative,
+    Crypto,
+    Metal,
 }
 
 impl Segment {
     pub fn market(self) -> Market {
-        Market::India
+        match self {
+            Self::Crypto => Market::Crypto,
+            Self::Metal => Market::Metals,
+            _ => Market::India,
+        }
+    }
+
+    /// What one price buys, where it isn't a single share, coin or contract.
+    pub fn unit(self) -> Option<&'static str> {
+        (self == Self::Metal).then_some("troy ounce")
     }
 }
 

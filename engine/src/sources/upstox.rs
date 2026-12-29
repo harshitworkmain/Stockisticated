@@ -2,12 +2,12 @@ use std::{collections::HashMap, time::Duration};
 
 use async_trait::async_trait;
 use jiff::Timestamp;
-use reqwest::{Client, StatusCode};
+use reqwest::Client;
 use secrecy::{ExposeSecret, SecretString};
 use serde::Deserialize;
 
-use super::{PriceSource, SourceId, positive, retry_after};
-use crate::{Error, Quote};
+use super::{PriceSource, SourceId, check, positive};
+use crate::{Currency, Error, Quote};
 
 const LIMITS: &[(usize, Duration)] = &[
     (50, Duration::from_secs(1)),
@@ -61,27 +61,16 @@ impl PriceSource for Upstox {
             .send()
             .await?;
 
-        match response.status() {
-            StatusCode::UNAUTHORIZED => return Err(Error::LoginNeeded),
-            StatusCode::FORBIDDEN => return Err(Error::NoPermission),
-            StatusCode::TOO_MANY_REQUESTS => {
-                return Err(Error::RateLimited {
-                    retry_in: retry_after(&response),
-                });
-            }
-            status if !status.is_success() => return Err(Error::Failed(status.to_string())),
-            _ => {}
-        }
-
         let fetched_at = Timestamp::now();
-        let body: Body = response.json().await?;
+        let body: Body = check(response)?.json().await?;
         Ok(body
             .data
             .into_values()
             .filter_map(|item| {
                 let quote = Quote {
                     price: positive(item.last_price)?,
-                    prev_close: positive(item.prev_close_price),
+                    currency: Currency::Inr,
+                    base: positive(item.prev_close_price),
                     open: positive(item.ohlc.open),
                     high: positive(item.ohlc.high),
                     low: positive(item.ohlc.low),

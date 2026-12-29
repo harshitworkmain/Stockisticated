@@ -11,7 +11,7 @@ use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::json;
 
 use super::{PriceSource, SourceId, positive, retry_after};
-use crate::{Error, Market, Quote};
+use crate::{Currency, Error, Quote, market::india_time};
 
 const LIMITS: &[(usize, Duration)] = &[(1, Duration::from_secs(1))];
 
@@ -90,7 +90,8 @@ impl PriceSource for AngelOne {
             .filter_map(|item| {
                 let quote = Quote {
                     price: positive(item.ltp)?,
-                    prev_close: positive(item.close),
+                    currency: Currency::Inr,
+                    base: positive(item.close),
                     open: positive(item.open),
                     high: positive(item.high),
                     low: positive(item.low),
@@ -146,7 +147,7 @@ async fn send<T: DeserializeOwned>(
 
 fn exchange_time(text: &str) -> Option<Timestamp> {
     let local = DateTime::strptime("%d-%b-%Y %H:%M:%S", text).ok()?;
-    Market::India.timezone().to_timestamp(local).ok()
+    india_time().to_timestamp(local).ok()
 }
 
 // Token errors come back as success/errorCode, everything else as status/errorcode.
