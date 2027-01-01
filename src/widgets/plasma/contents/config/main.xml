@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name="" />
+  <group name="General">
+    <entry name="watchlist" type="String">
+      <default>[{"segment":"nse_index","symbol":"NIFTY","name":"Nifty 50","isin":null,"ids":{"upstox":"NSE_INDEX|Nifty 50"}},{"segment":"bse_index","symbol":"SENSEX","name":"SENSEX","isin":null,"ids":{"upstox":"BSE_INDEX|SENSEX"}},{"segment":"metal","symbol":"XAU","name":"Gold","isin":null,"ids":{"metalcharts":"XAU"}}]</default>
+    </entry>
+    <entry name="server" type="String"><default>http://localhost:8000</default></entry>
+    <entry name="upstox" type="String"><default></default></entry>
+    <entry name="coingecko" type="String"><default></default></entry>
+    <entry name="alpacaId" type="String"><default></default></entry>
+    <entry name="alpacaSecret" type="String"><default></default></entry>
+    <entry name="synced" type="String"><default>null</default></entry>
+    <entry name="turnSeconds" type="Int"><default>0</default><min>0</min><max>60</max></entry>
+    <entry name="sync" type="String"><default></default></entry>
+  </group>
+</kcfg>

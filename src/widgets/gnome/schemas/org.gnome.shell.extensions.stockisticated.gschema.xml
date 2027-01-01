@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.stockisticated" path="/org/gnome/shell/extensions/stockisticated/">
+    <key name="watchlist" type="s">
+      <default>'[{"segment":"nse_index","symbol":"NIFTY","name":"Nifty 50","isin":null,"ids":{"upstox":"NSE_INDEX|Nifty 50"}},{"segment":"bse_index","symbol":"SENSEX","name":"SENSEX","isin":null,"ids":{"upstox":"BSE_INDEX|SENSEX"}},{"segment":"metal","symbol":"XAU","name":"Gold","isin":null,"ids":{"metalcharts":"XAU"}}]'</default>
+      <summary>Instruments shown in the menu</summary>
+    </key>
+    <key name="synced" type="s">
+      <default>'null'</default>
+      <summary>The list as last shared through the sync code</summary>
+    </key>
+    <key name="server" type="s">
+      <default>'http://localhost:8000'</default>
+      <summary>Address of the Stockisticated server, used for search and sync</summary>
+    </key>
+    <key name="panel-position" type="s">
+      <choices><choice value="left"/><choice value="center"/><choice value="right"/></choices>
+      <default>'right'</default>
+      <summary>Side of the top bar</summary>
+    </key>
+    <key name="panel-count" type="u">
+      <range min="1" max="5"/>
+      <default>1</default>
+      <summary>Prices shown at once in the top bar</summary>
+    </key>
+    <key name="panel-seconds" type="u">
+      <range min="0" max="60"/>
+      <default>0</default>
+      <summary>Seconds before the top bar moves to the next prices, 0 to stay</summary>
+    </key>
+    <key name="panel-price" type="b">
+      <default>false</default>
+      <summary>Show the price in the top bar, not only the change</summary>
+    </key>
+    <key name="secrets-changed" type="u">
+      <default>0</default>
+      <summary>Goes up when a key or the sync code changes in the keyring</summary>
+    </key>
+  </schema>
+</schemalist>

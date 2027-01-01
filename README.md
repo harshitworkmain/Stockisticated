@@ -1,144 +1,52 @@
-# GNOME Stocks Suite
+# Stockisticated
 
-A complete stock monitoring system for GNOME Desktop — featuring a top-bar extension, a desktop widget with interactive charts, and an AI-powered market intelligence engine.
+See what changed in the shares you follow, and whether the move is unusual for that company.
 
----
+Stockisticated runs as a desktop app on Windows and Linux, a web app, a GNOME extension and a KDE widget. It covers Indian and US shares, indices, funds, F&O, bonds, commodities, currencies and crypto. Most prices need no account. US shares and faster Indian prices use your own free key.
 
-## 🚀 Live Services & Releases
+It explains moves. It doesn't tell anyone to buy, sell or hold.
 
-- **Live Cloud API Endpoint & Dashboard:** `https://gnome-stocks-api.onrender.com`
-- **Latest Release:** [v1.0.0 on GitHub Releases](https://github.com/harshitworkmain/gnome-stocks-suite/releases/tag/v1.0.0)
-  - `gnome-stocks-extension-v1.0.0.zip` (Ready for GNOME Extensions upload)
-  - `gnome-stocks-widget-v1.0.0.tar.gz` (Standalone Desktop Widget & Daemon bundle)
+![Today page in the light theme](assets/images/today-light.png)
 
----
+![Markets page in the dark theme](assets/images/markets-dark.png)
 
-## Components
+## Folders
 
-| Component | Description |
+| Folder | Holds |
 |---|---|
-| **stocks-daemon/** | Python Flask API server + polling daemon (Angel One + Finnhub + Groq AI) |
-| **gnome-stocks@harshitworkmain/** | GNOME Shell top-bar extension with autocomplete popup |
-| **gnome-stocks-widget/** | GTK3 desktop widget with charts, stats, news & AI chat |
+| `src/app/` | React interface for desktop and web. The desktop shell is in `src/app/src-tauri/` |
+| `src/widgets/` | GNOME extension and KDE widget |
+| `src/core/` | Price rules in JavaScript, shared by the web app and both widgets |
+| `src/engine/` | The same rules in Rust, for the desktop app |
+| `src/server/` | API, scheduled jobs and database schema |
+| `assets/` | Logo, app icons, font and screenshots |
+| `docs/` | [Documentation](docs/README.md) |
+| `scripts/` | Packs the widgets |
+| `legacy/` | The first version, GNOME Stocks Suite, kept for reference |
 
----
+## Run it
 
-## Quick Start (Local)
+With Docker, this starts the web app, server and database. Open http://localhost:8080 afterwards.
 
-### 1. Install Dependencies
-
-```bash
-pip3 install -r requirements.txt
+```sh
+docker compose up --build
 ```
 
-### 2. Configure
+[Development](docs/development.md) has the steps without Docker, for the desktop app and for the widgets. Keys are optional. Copy `.env.example` to `.env` and fill in the ones you have.
 
-```bash
-cp stocks-daemon/config.json.example stocks-daemon/config.json
-# Edit config.json with your API keys (Groq, Finnhub, Angel One)
-```
+## Documentation
 
-### 3. Start the API Server
-
-```bash
-cd stocks-daemon && python3 api_server.py
-```
-
-Verify: `curl http://127.0.0.1:5005/api/health`
-
-### 4. Launch the Desktop Widget
-
-```bash
-python3 gnome-stocks-widget/widget.py
-```
-
-### 5. Install the GNOME Extension
-
-```bash
-cd gnome-stocks@harshitworkmain && chmod +x install.sh && ./install.sh
-```
-
-Then restart GNOME Shell (`Alt+F2` → `r` → Enter) and enable "GNOME Stocks" in Extensions.
-
----
-
-## Cloud Deployment (Render)
-
-The API server is live on [Render](https://render.com) at `https://gnome-stocks-api.onrender.com` with an interactive API landing dashboard (`GET /`).
-
-### Setting up your own Render instance:
-
-1. **Connect repo** → Link this GitHub repo on Render dashboard
-2. **Blueprint deploy** → Render auto-detects `render.yaml` and sets up the service
-3. **Set secrets** → Add `GROQ_API_KEY` in the Render environment variables panel
-4. **Update clients** → Set your Render URL in the widget/extension config:
-   - **Widget:** `localStorage.setItem('apiUrl', 'https://gnome-stocks-api.onrender.com')`
-   - **Extension:** Add `"api_url": "https://gnome-stocks-api.onrender.com"` to `~/.config/gnome-stocks/config.json`
-
-### Keep-Alive (No Cold Starts)
-
-A GitHub Actions cron (`.github/workflows/keep-alive.yml`) pings `https://gnome-stocks-api.onrender.com/api/health` every 14 minutes to prevent Render from sleeping. The secret `RENDER_API_URL` is configured in the repository.
-
----
-
-## Distribution
-
-### GNOME Extension Store
-
-```bash
-bash scripts/make-extension-zip.sh
-# Upload gnome-stocks@harshitworkmain.zip to https://extensions.gnome.org/upload/
-```
-
-### Flatpak / Flathub
-
-A Flatpak manifest (`io.github.harshitworkmain.GnomeStocks.yml`) is included for Flathub submission.
-
-### GitHub Releases
-
-Pushing a version tag automatically triggers GitHub Actions (`.github/workflows/release.yml`) to package and publish release assets:
-
-```bash
-git tag v1.0.0 && git push origin v1.0.0
-```
-
----
-
-## Configuration
-
-Edit `stocks-daemon/config.json`:
-
-| Key | Description |
+| | |
 |---|---|
-| `groq_api_key` | Groq API key for AI features |
-| `finnhub_api_key` | Finnhub key for global market data |
-| `angelone_*` | Angel One SmartAPI credentials for Indian markets |
-| `api_url` | Remote API URL (default: `http://127.0.0.1:5005` or live Render URL) |
+| [User guide](docs/user-guide.md) | Install, read the pages, add keys, share a list |
+| [Architecture](docs/architecture.md) | Parts, data flow and code map |
+| [API](docs/api.md) | Server routes, database and jobs |
+| [Development](docs/development.md) | Run, test, extend and package |
+| [Deployment](docs/deployment.md) | Docker, Supabase and what hosting needs |
+| [Security and privacy](docs/security.md) | Where keys and lists are kept |
+| [Machine learning](docs/machine-learning.md), [AI](docs/ai.md) | Plans. Neither is built yet |
+| [Guardrails](docs/guardrails.md) | Limits the product keeps |
 
-See `config.json.example` for the full template.
+## Licence
 
-## Keyboard Shortcuts (Widget)
-
-| Key | Action |
-|---|---|
-| `F5` | Refresh data |
-| `F11` | Toggle fullscreen |
-| `F12` | Open DevTools |
-
-## API Endpoints
-
-| Endpoint | Description |
-|---|---|
-| `GET /` | Interactive API Landing Dashboard |
-| `GET /api/health` | Server status & Groq connection state |
-| `GET /api/search?q=...` | Merged search (Angel One + Yahoo) |
-| `GET /api/quote?symbol=...` | Real-time quote |
-| `GET /api/profile?symbol=...` | Company profile + stats |
-| `GET /api/history?symbol=...&range=1mo` | Chart data (1d–max) |
-| `GET /api/news?symbol=...` | Latest news articles |
-| `GET /api/llm/explain?term=...&symbol=...&value=...` | AI metric explanation |
-| `POST /api/llm/chat` | Conversational AI chatbot |
-
-## License
-
-MIT
+[GPL-3.0-or-later](LICENSE). Prices belong to their providers, whose own terms apply.

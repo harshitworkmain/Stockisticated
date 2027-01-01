@@ -1,25 +1,25 @@
-# GNOME Stocks gitignore
+.env
+*.pem
+*.key
+secret*.txt
 
-# Secrets and User Configs
-stocks-daemon/config.json
+/build/
+/installers/
+node_modules/
+dist/
+target/
+src/app/src-tauri/gen/
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
 
-# Databases and Local Caches
-stocks-daemon/llm_cache.db
-stocks-daemon/__pycache__/
-**/__pycache__/
-*.pyc
-
-# Extension compiled schemas
-gnome-stocks@harshitworkmain/schemas/gschemas.compiled
-
-# Build artifacts
 *.zip
-*.tar.gz
+*.exe
 *.deb
-
-# Logs and debug files
-logs/
+*.rpm
+*.AppImage
+*.plasmoid
 *.log
-
-# System files
 .DS_Store

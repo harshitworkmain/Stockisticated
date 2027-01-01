@@ -1,0 +1,13 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "io.github.harshitworkmain.stockisticated",
+    "Name": "Stockisticated",
+    "Description": "Prices for the companies you follow, with a clear mark when a price is old",
+    "Icon": "office-chart-line",
+    "Category": "Online Services",
+    "License": "GPL-3.0-or-later",
+    "Version": "0.4"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

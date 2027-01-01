@@ -1,0 +1,78 @@
+name: Build
+on:
+  push:
+    branches: [main, data-layer]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: stockisticated_test
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: astral-sh/setup-uv@v6
+      - run: node --test
+        working-directory: src/core
+      - run: npm ci && npm run build
+        working-directory: src/app
+      - run: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+        working-directory: src/engine
+      - run: uv run ruff check && uv run pytest
+        working-directory: src/server
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/stockisticated_test
+
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, bundles: "deb,rpm,appimage" }
+          - { os: windows-latest, bundles: nsis }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev
+      - run: npm ci
+        working-directory: src/app
+      - if: runner.os == 'Linux'
+        run: mkdir -p ../dist && cargo fmt --check && cargo clippy -- -D warnings
+        working-directory: src/app/src-tauri
+      - run: npx tauri build --bundles ${{ matrix.bundles }}
+        working-directory: src/app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ runner.os }}
+          path: |
+            src/app/src-tauri/target/release/bundle/*/*.deb
+            src/app/src-tauri/target/release/bundle/*/*.rpm
+            src/app/src-tauri/target/release/bundle/*/*.AppImage
+            src/app/src-tauri/target/release/bundle/*/*.exe
+
+  widgets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/pack-widgets.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: widgets
+          path: |
+            build/*.zip
+            build/*.plasmoid

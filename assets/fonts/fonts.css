@@ -1,0 +1,6 @@
+/* Baloo 2 with overlapping shapes joined. WebKit on Linux shows a seam where they overlap. */
+@font-face { font-family: 'Baloo 2'; font-weight: 400; font-display: swap; src: url(./baloo-2-400.woff2) format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-weight: 500; font-display: swap; src: url(./baloo-2-500.woff2) format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-weight: 600; font-display: swap; src: url(./baloo-2-600.woff2) format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-weight: 700; font-display: swap; src: url(./baloo-2-700.woff2) format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-weight: 800; font-display: swap; src: url(./baloo-2-800.woff2) format('woff2'); }

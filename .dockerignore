@@ -1,0 +1,10 @@
+.env
+.git
+build
+src/engine
+legacy
+**/node_modules
+**/dist
+**/target
+**/.venv
+**/__pycache__

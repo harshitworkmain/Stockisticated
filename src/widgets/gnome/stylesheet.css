@@ -1,0 +1,6 @@
+.stockisticated-symbol { font-weight: bold; }
+.stockisticated-note { font-size: 0.85em; }
+.stockisticated-up { color: #4fcf9d; }
+.stockisticated-down { color: #ff8393; }
+.stockisticated-stale { color: #e5a50a; }
+.stockisticated-panel { spacing: 14px; }

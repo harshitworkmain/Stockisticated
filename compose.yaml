@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: stockisticated
+      POSTGRES_PASSWORD: postgres
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -U postgres -d stockisticated
+      interval: 2s
+      retries: 30
+
+  server:
+    build: src/server
+    environment: &env
+      DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:postgres@db:5432/stockisticated}
+      FRED_API_KEY: ${FRED_API_KEY:-}
+      SEC_CONTACT: ${SEC_CONTACT:-}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 3s
+      retries: 20
+
+  jobs:
+    build: src/server
+    environment: *env
+    command: sh -c "while true; do python -m stockisticated.jobs instruments economy filings cleanup; sleep 21600; done"
+    init: true
+    depends_on:
+      server: { condition: service_healthy }
+
+  web:
+    build: { context: ., dockerfile: src/app/Dockerfile }
+    ports: ["127.0.0.1:8080:8080"]
+
+volumes:
+  data:
