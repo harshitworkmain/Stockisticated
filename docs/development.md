@@ -65,7 +65,7 @@ The server tests write to the database in `DATABASE_URL`. Point it at an empty t
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/stockisticated_test uv run pytest
 ```
 
-The Build workflow runs all of these on each push to `main` or `data-layer` and on pull requests. It also builds the packages.
+The Build workflow runs all of these on each push to `main` and on pull requests. It also builds the packages.
 
 ## Packages
 

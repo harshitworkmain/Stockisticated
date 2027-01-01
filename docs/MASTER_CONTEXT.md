@@ -351,9 +351,17 @@ All 37 items on the Markets page, plus a fund, a coin, a copper future, a gold b
 
 | Version 0.4.1 on | Result, 2027-01-01 |
 |---|---|
-| Ubuntu 22.04 with its own GNOME 42 desktop, `.deb` on a clean system | Installs, opens from the menu, real prices. Tray icon and its menu show. Popup opens at the right, and closes when another window is clicked. Widget opens. Closing the window keeps the tray running |
+| Ubuntu 22.04, GNOME 42, `.deb` on a clean system | Installs, opens from the menu, real prices. Popup opens at the right and closes when another window is clicked. Widget opens. Closing the window keeps the app running, and starting it again brings the window back. Tray icon and its menu show |
+| Ubuntu 24.04, GNOME 46, `.deb` | the same |
+| Debian 12, GNOME 43, `.deb` | the same, except that Debian's GNOME shows no tray icons |
+| Debian 13, GNOME 48, `.deb` | the same as Debian 12 |
+| Fedora 43, GNOME 49, `.rpm` | the same. Fedora's GNOME shows no tray icons either |
+| GNOME extension on GNOME 49 | loads, real prices, settings open, turns off and on |
+| KDE widget on Plasma 6, Fedora 43 | window and panel show real prices |
+| Web app in Chrome on Linux | Today and Markets show real data in light and dark |
 | Clean copy of the reorganised repository | All tests pass, the web app and widgets build, and both Docker images build |
-| Ubuntu 22.04 and Windows packages | Build from the new folders. The Windows one hasn't been run yet |
+
+These desktops are the systems' own, run in containers with a virtual screen.
 
 ### Numbers (measured)
 
@@ -384,12 +392,11 @@ All 37 items on the Markets page, plus a fund, a coin, a copper future, a gold b
 ### Not tested
 
 - Version 0.4.0 on Windows with automated clicks. The owner tried it there and accepted it
-- The Build workflow on GitHub
 - SEC filings against the real service. Checked with made-up replies in its format
 - A real Angel One account
 - The AppImage
-- Tray icon clicks and alert notifications on a real desktop
-- GNOME 45, 47 and 50
+- Alert notifications on a real desktop, and anything on a physical Linux computer
+- GNOME extension on GNOME 45, 47 and 50
 - Load on the server
 
 ## 10. Run it
@@ -415,6 +422,7 @@ All 37 items on the Markets page, plus a fund, a coin, a copper future, a gold b
 
 ## 11. Known gaps
 
+- Where GNOME shows no tray icons, such as Debian and Fedora, the app keeps running unseen after its window is closed. Starting it again brings the window back.
 - The server trusts the connecting address for its limit. Behind a load balancer it needs the forwarded address set up.
 - Two Indian companies are read for documents. The others link to their official filings.
 - F&O contracts can be found and priced, but have no detail such as open interest. 
@@ -446,3 +454,4 @@ Nothing in step 1 or 2 is chosen. FinBERT and TimesFM 3.0 were ruled out because
 | 2027-01-01 | Version 0.3.1. FRED figures, read live with the server's key and never saved |
 | 2027-01-01 | Version 0.4.0, after the owner's first review. New look in light and dark with motion, Documents page, Markets findings and charts, sectors and silver, popup and widget from the header |
 | 2027-01-01 | Version 0.4.1. Repository reorganised into `src`, `assets`, `docs` and `legacy`. Price sources split by provider, desktop shell and settings split into parts. Full documentation and a licence file added. On Linux, the popup opens in the right place and letters draw cleanly |
+| 2027-01-01 | Repository renamed to Stockisticated. All work goes straight to `main`. 0.4.1 checked on five Linux systems |

@@ -4,5 +4,5 @@
   "description": "See prices for the companies you follow in the top bar, with a clear mark when a price is old.",
   "shell-version": ["45", "46", "47", "48", "49", "50"],
   "settings-schema": "org.gnome.shell.extensions.stockisticated",
-  "url": "https://github.com/harshitworkmain/gnome-stocks-suite"
+  "url": "https://github.com/harshitworkmain/Stockisticated"
 }
